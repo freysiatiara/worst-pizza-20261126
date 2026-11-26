@@ -27,6 +27,13 @@ def main():
     with open(out, "w", encoding="utf-8", newline="") as f:
         f.write(text)
     os.chmod(out, 0o644)
+    # Read-back guard: verify what was written is exactly the intended line.
+    with open(out, "rb") as f:
+        written = f.read()
+    if written != text.encode("utf-8"):
+        raise SystemExit("output bytes differ from the intended entry line")
+    if not 1 <= len(written.decode("utf-8")) <= 200:
+        raise SystemExit("output length out of range (1..200 characters)")
 
 
 if __name__ == "__main__":
